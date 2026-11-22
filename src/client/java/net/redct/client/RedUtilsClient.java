@@ -30,10 +30,5 @@ public class RedUtilsClient implements ClientModInitializer {
 		ConfigManager.load();
 		EventSubscriber.registerToEvents();
 		ModCommands.register();
-		EntitySettings sett = new EntitySettings();
-		sett.fingerprint.entityType = "zombie";
-		sett.fingerprint.maxHealth.add(250000L);
-		sett.fingerprint.locations.add(Location.CRYSTAL_HOLLOWS);
-		EntityManager.getInstance().addSetting(sett);
 	}
 }

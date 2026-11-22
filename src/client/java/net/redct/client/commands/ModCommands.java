@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.phys.Vec3;
 import net.redct.client.gui.config.ConfigScreen;
+import net.redct.client.gui.hud.impl.EntityTrackScreen;
 import net.redct.client.gui.hud.impl.HudEditorScreen;
 import net.redct.client.utils.entity.EntityManager;
 import net.redct.client.utils.entity.EntityUtils;
@@ -25,7 +26,6 @@ public class ModCommands {
             dispatcher.register(ClientCommands.literal("ru").executes(context -> {
                 var client = context.getSource().getClient();
                 client.execute(() -> {
-
                     if (client.gui.screen() == null) {
                         client.gui.setScreen(new ConfigScreen());
                     }
@@ -36,6 +36,14 @@ public class ModCommands {
                 client.execute(() -> {
                     if (client.gui.screen() == null) {
                         client.gui.setScreen(new HudEditorScreen());
+                    }
+                });
+                return 1;
+            })).then(ClientCommands.literal("track").executes(context -> {
+                var client = context.getSource().getClient();
+                client.execute(()-> {
+                    if (client.gui.screen() == null) {
+                        client.gui.setScreen(new EntityTrackScreen());
                     }
                 });
                 return 1;
