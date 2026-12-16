@@ -9,6 +9,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.redct.client.config.ConfigManager;
+import net.redct.client.gui.hud.RootScreen;
 import net.redct.client.gui.hud.impl.TextInputPopup;
 import net.redct.client.gui.widget.AbsPanel;
 import net.redct.client.gui.widget.RootPanel;
@@ -21,8 +22,7 @@ import net.redct.client.module.Category;
 import net.redct.client.module.Module;
 import net.redct.client.module.ModuleManager;
 
-public class ConfigScreen extends Screen {
-    private final RootPanel rootPanel;
+public class ConfigScreen extends RootScreen {
     private static final Identifier PROFILES_ICON = Identifier.fromNamespaceAndPath("red-utils", "textures/gui/profiles.png");
     private static final Identifier THEMES_ICON = Identifier.fromNamespaceAndPath("red-utils", "textures/gui/themes.png");
 
@@ -30,11 +30,11 @@ public class ConfigScreen extends Screen {
     private final IconButtonWidget profilesBtn;
     private final IconButtonWidget themesBtn;
 
+
     public ConfigScreen() {
-        super(Component.literal("Red Utils"));
+        super("Red Utils", new AbsPanel());
 
         // 1. Initialize RootPanel with AbsPanel to support absolute free-dragging
-        this.rootPanel = new RootPanel(new AbsPanel());
 
         // 2. Add each Category column as an independent, draggable window
         addCategoryWindow(Category.DUNGEONS, 20, 20);
@@ -71,7 +71,7 @@ public class ConfigScreen extends Screen {
 
             // 4. Move the window to the center and display it
             popupWindow.setPosition(pos.x(), pos.y());
-            RootPanel.getInstance().addOverlay(popupWindow);
+            rootPanel.addOverlay(popupWindow);
         }));
     }
 
@@ -99,58 +99,10 @@ public class ConfigScreen extends Screen {
         VPanel moduleStack = new VPanel();
 
         for (Module module : ModuleManager.getByCategory(category)) {
-            moduleStack.add(new ModuleWidget(module));
+            moduleStack.add(new ModuleWidget(module, rootPanel::addOverlay));
         }
 
         rootPanel.add(new WindowWidget(category.name(), x, y, moduleStack));
-    }
-
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
-        rootPanel.render(graphics, this.font, mouseX, mouseY);
-    }
-
-    @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (rootPanel.mouseClicked(event.x(), event.y(), event.button())) {
-            return true;
-        }
-        return super.mouseClicked(event, doubleClick);
-    }
-
-    @Override
-    public boolean mouseReleased(MouseButtonEvent event) {
-        rootPanel.mouseReleased(event.x(), event.y(), event.button());
-        return super.mouseReleased(event);
-    }
-
-    @Override
-    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
-        rootPanel.mouseDragged(event.x(), event.y(), event.button());
-        return super.mouseDragged(event, dragX, dragY);
-    }
-
-    @Override
-    public boolean isInGameUi() {
-        return true;
-    }
-
-
-    @Override
-    public boolean keyPressed(KeyEvent event) {
-        // 1. Let our custom widgets handle typing or popup-closing first
-        if (rootPanel.keyPressed(event)) {
-            return true;
-        }
-        // 2. Fall back to Vanilla behavior (e.g., closing the menu if Esc is pressed and no popups are open)
-        return super.keyPressed(event);
-    }
-
-    @Override
-    public boolean charTyped(CharacterEvent event) {
-        if (rootPanel.charTyped(event)) return true;
-        return super.charTyped(event);
     }
 
     @Override

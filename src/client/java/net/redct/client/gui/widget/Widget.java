@@ -25,6 +25,7 @@ public interface Widget {
     default void mouseReleased(double mouseX, double mouseY, int button) {}
     default boolean keyPressed(KeyEvent event) { return false; }
     default boolean charTyped(CharacterEvent event) { return false; }
+    default boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY){ return false; };
 
     boolean isDismissible();
 }

@@ -4,6 +4,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
+import net.redct.client.gui.config.UITheme;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,8 +12,29 @@ import java.util.List;
 public abstract class Panel extends AbstractWidget {
     protected final List<Widget> children = new ArrayList<>();
 
+    // TODO: Getters and setters for these
+    protected int paddingTop;
+    protected int paddingRight;
+    protected int paddingBottom;
+    protected int paddingLeft;
+    protected int innerGap;
+
     public Panel() {
-        super(0, 0);
+        this(0, 0, 0, 0, 0);
+    }
+
+    public Panel(int top, int right, int bottom, int left, int gap) {
+        super(left + right, top + bottom);
+
+        if (top < 0 || right < 0 || bottom < 0 || left < 0 || gap < 0) {
+            throw new IllegalArgumentException("Padding cannot be negative");
+        }
+
+        paddingTop = top;
+        paddingRight = right;
+        paddingBottom = bottom;
+        paddingLeft = left;
+        innerGap = gap;
     }
 
     public void add(Widget widget) {
@@ -37,6 +59,13 @@ public abstract class Panel extends AbstractWidget {
 
     @Override
     public void render(GuiGraphicsExtractor graphics, Font font, int mouseX, int mouseY) {
+        boolean hasPadding = paddingTop > 0 || paddingRight > 0|| paddingBottom > 0 || paddingLeft > 0;
+        boolean hasGaps = innerGap > 0 && children.size() > 1;
+
+        if (hasPadding || hasGaps) {
+            graphics.fill(x, y, x + getWidth(), y + getHeight(), UITheme.FRAME_BG);
+        }
+
         for (Widget child : children) {
             child.render(graphics, font, mouseX, mouseY);
         }
@@ -66,6 +95,21 @@ public abstract class Panel extends AbstractWidget {
         }
     }
 
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY,
+                                 double scrollX, double scrollY) {
+        for (int i = children.size() - 1; i >= 0; i--) {
+            if (children.get(i).mouseScrolled(mouseX, mouseY, scrollX, scrollY))
+                return true;
+        }
+
+        return false;
+    }
+
+    protected final int totalGapSize() {
+        return Math.max(0, children.size() - 1) * innerGap;
+    }
+
     // ─── THE FIX: Routing Keyboard Events to Children ───
 
     @Override
@@ -86,5 +130,16 @@ public abstract class Panel extends AbstractWidget {
             }
         }
         return false;
+    }
+
+    public void setPadding(int pad, int gap){
+        setPadding(pad, pad, pad, pad, gap);
+    }
+    public void setPadding(int top, int right, int bottom, int left, int gap){
+        paddingTop = top;
+        paddingRight = right;
+        paddingBottom = bottom;
+        paddingLeft = left;
+        innerGap = gap;
     }
 }

@@ -9,16 +9,21 @@ import net.redct.client.gui.config.UITheme;
 import net.redct.client.gui.hud.impl.ColorPickerPopup;
 import net.redct.client.gui.widget.AbstractWidget;
 import net.redct.client.gui.widget.RootPanel;
+import net.redct.client.gui.widget.Widget;
 import net.redct.client.utils.Utils;
+
+import java.util.function.Consumer;
 
 import static net.redct.client.utils.GuiUtils.centerWindow;
 
 public class ColorWidget extends AbstractWidget {
     private final ColorSetting setting;
+    private final Consumer<Widget> openOverlay;
 
-    public ColorWidget(ColorSetting setting) {
+    public ColorWidget(ColorSetting setting, Consumer<Widget> openOverlay) {
         super(UILayout.FRAME_WIDTH - UILayout.SETTING_X_OFFSET, UILayout.SETTING_HEIGHT);
         this.setting = setting;
+        this.openOverlay = openOverlay;
     }
 
     @Override
@@ -57,7 +62,7 @@ public class ColorWidget extends AbstractWidget {
             // 4. Update the window's position before pushing it to the overlay stack
             draggableWindow.setPosition(pos.x(), pos.y());
 
-            RootPanel.getInstance().addOverlay(draggableWindow);
+            openOverlay.accept(draggableWindow);
             return true;
         }
         return false;

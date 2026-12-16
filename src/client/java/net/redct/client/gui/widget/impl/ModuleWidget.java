@@ -13,12 +13,14 @@ import net.redct.client.gui.widget.Widget;
 import net.redct.client.module.Module;
 import net.redct.client.utils.GuiUtils;
 
+import java.util.function.Consumer;
+
 public class ModuleWidget extends Panel {
     private final Module module;
 
     private boolean expanded = false;
 
-    public ModuleWidget(Module module) {
+    public ModuleWidget(Module module, Consumer<Widget> openOverlay) {
         this.module = module;
         this.width = UILayout.FRAME_WIDTH;
         this.height = UILayout.MODULE_HEIGHT;
@@ -30,7 +32,7 @@ public class ModuleWidget extends Panel {
             } else if (setting instanceof SliderSetting slider) {
                 add(new SliderWidget(slider));
             } else if (setting instanceof ColorSetting color) {
-                add(new ColorWidget(color));
+                add(new ColorWidget(color, openOverlay));
             }
         }
     }

@@ -10,18 +10,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class RootPanel {
-    private static RootPanel instance;
-
-    public static RootPanel getInstance() {
-        return instance;
-    }
 
     private final Panel content;
     private final List<Widget> overlays = new ArrayList<>();
 
     public RootPanel(Panel layout) {
         this.content = layout;
-        instance = this;
     }
 
     public void add(Widget w) {
@@ -114,5 +108,14 @@ public class RootPanel {
 
     public List<Widget> getOverlays() {
         return overlays;
+    }
+
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (!overlays.isEmpty()) {
+            overlays.getLast().mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+            return true;
+        }
+
+        return content.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 }
